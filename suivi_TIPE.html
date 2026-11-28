@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi de mon TIPE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Mise en page reprise de l'atelier « Programmation dynamique » : barre grise en haut, zone de travail blanche
+   bordée, IBM Plex Sans / Mono, accent bleu #2e6da4, vert pour ce qui est fait. Thème clair uniquement. */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+:root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;
+  --ok:#1e7a2e;--run:#2e8b3a;--warn:#9a5b00;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui);overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band{background:var(--bar);border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer;min-height:32px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer;min-height:32px}
+.chk input{width:16px;height:16px;accent-color:var(--accent)}
+:is(button,input,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#hint{padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+main{max-width:1000px;margin:0 auto;padding-block:12px 40px}
+.stage{border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;margin-bottom:12px}
+.stage .pbody{padding:12px 14px}
+h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+h3{font-size:16.5px;margin:0 0 6px}
+.small{font-size:12.5px;color:var(--muted);margin:0 0 9px}
+.fiche{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+.fld.full{grid-column:1/-1}
+input[type=text],textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--fg);font-size:14px}
+textarea{resize:vertical;min-height:54px}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 12px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:15px;font-family:var(--font-mono);font-weight:500}
+.gbar{height:10px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--run);width:0;transition:width .3s}
+.road{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:12px;align-items:end}
+.borne{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:4px 0;cursor:pointer;border-radius:6px;color:var(--muted)}
+.borne:hover{background:var(--panel2)}
+.borne svg{width:38px;height:38px}
+.borne .lab{font-size:11.5px;text-align:center;line-height:1.15}
+details.step{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:8px;scroll-margin-top:12px}
+details.step[open]{border-color:var(--accent)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px}
+summary::-webkit-details-marker{display:none}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:500 13px var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent)}
+.done .num{background:var(--run);color:#fff;border-color:var(--ok)}
+summary h2{font-size:15px;margin:0;font-weight:600}
+summary .when{font-size:12.5px;color:var(--muted)}
+.mini{display:flex;align-items:center;gap:8px;font:12.5px var(--font-mono);color:var(--muted);white-space:nowrap}
+.mini .bar{width:80px;height:8px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.mini .bar i{display:block;height:100%;background:var(--run);width:0}
+.body{padding:2px 14px 12px 52px;border-top:1px solid var(--line)}
+.why{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:13.5px}
+.grp{font-weight:600;font-size:13.5px;margin:12px 0 2px}
+ul.items{list-style:none;margin:0;padding:0}
+ul.items li{border-top:1px solid var(--panel2)}
+ul.items li:first-child{border-top:0}
+.it{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:start;padding:6px 4px;border-radius:6px}
+.it:hover{background:var(--panel2)}
+.it input{width:17px;height:17px;margin-top:2px;accent-color:var(--run);cursor:pointer}
+.it label{cursor:pointer;font-size:14px}
+.it.ok label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.it .new{font-size:11px;font-weight:600;color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.hint{font-size:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--accent-ink);padding:2px 9px;cursor:pointer;white-space:nowrap}
+.hint:hover,.hint[aria-expanded=true]{border-color:var(--accent);background:var(--accent-soft)}
+.tip{grid-column:2/-1;background:var(--panel2);border-left:3px solid var(--accent);padding:6px 10px;font-size:13px;display:none}
+.tip.on{display:block}
+.note{margin-top:10px}
+.note label{font-size:12.5px;color:var(--muted)}
+.hide-ok .it.ok{display:none}
+.panel{display:none}
+.panel.on{display:block}
+.panel textarea{font:12.5px/1.5 var(--font-mono);min-height:120px;background:var(--panel2)}
+.panel .row{padding:0;margin-top:8px}
+.verdict{border-radius:8px;padding:8px 12px;margin:8px 0 0;font-size:13.5px;background:rgba(30,122,46,.12);border:1px solid var(--ok)}
+.verdict:empty{display:none}
+footer{color:var(--muted);font-size:12.5px;max-width:1000px;margin:0 auto 30px}
+@media(max-width:820px){.road{grid-template-columns:repeat(7,minmax(0,1fr))}.borne .lab{display:none}.body{padding-left:14px}.mini .bar{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="inner row">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="3" width="6" height="6" fill="#2e8b3a"/><rect x="10" y="3" width="6" height="6" fill="#2e8b3a" opacity=".7"/><rect x="17" y="3" width="6" height="6" fill="#2e6da4" opacity=".6"/><rect x="3" y="10" width="6" height="6" fill="#2e6da4" opacity=".6"/><rect x="10" y="10" width="6" height="6" fill="#2e6da4"/><rect x="17" y="10" width="6" height="6" fill="#9a5b00" opacity=".7"/><rect x="3" y="17" width="20" height="2" fill="#b9bfc7"/></svg><span>Suivi de mon TIPE <small>CPGE · de la 1<sup>re</sup> année à l'oral</small></span></div>
+  <span class="sp"></span>
+  <div class="files">
+    <button class="btn" id="open-all" type="button">Tout déplier</button>
+    <button class="btn" id="close-all" type="button">Tout replier</button>
+    <label class="chk"><input type="checkbox" id="hide-ok"> Masquer ce qui est fait</label>
+    <button class="btn pri" id="save-btn" type="button">Sauvegarder / récupérer</button>
+    <button class="btn" id="reset-btn" type="button">Tout effacer</button>
+  </div>
+</div></header>
+<div id="hint" class="inner">Coche au fur et à mesure : tout reste enregistré dans ce navigateur. « Sauvegarder / récupérer » permet d'envoyer un résumé à ton professeur ou de retrouver ton suivi sur un autre appareil.</div>
+
+<main class="inner">
+  <section class="stage panel" id="save-panel"><div class="pbody">
+    <h3>Sauvegarde</h3>
+    <p class="small">Le résumé est un texte lisible à envoyer à ton professeur. Le code de sauvegarde permet de tout recharger, ici ou sur un autre appareil : colle-le dans la case puis « Charger ce code ».</p>
+    <div class="files"><button class="btn pri" id="copy-sum" type="button">Copier le résumé</button><button class="btn" id="copy-code" type="button">Copier le code de sauvegarde</button></div>
+    <div class="fld" style="margin-top:8px"><textarea id="io" aria-label="Code de sauvegarde" placeholder="Colle ici un code de sauvegarde…"></textarea></div>
+    <div class="files"><button class="btn" id="load-code" type="button">Charger ce code</button></div>
+    <div class="verdict" id="msg" role="status"></div>
+  </div></section>
+
+  <section class="stage panel" id="reset-panel"><div class="pbody">
+    <h3>Tout effacer ?</h3>
+    <p class="small">Toutes les cases, la fiche et les notes seront remises à zéro dans ce navigateur. Pense à copier ton code de sauvegarde avant.</p>
+    <div class="files"><button class="btn pri" id="reset-yes" type="button">Oui, tout effacer</button><button class="btn" id="reset-no" type="button">Annuler</button></div>
+  </div></section>
+
+  <section class="stage"><div class="pbody">
+    <h2>Ma fiche TIPE</h2>
+    <div class="fiche">
+      <label class="fld">Nom, prénom<input type="text" id="f-nom" data-f="nom" autocomplete="name"></label>
+      <label class="fld">Numéro de candidat SCEI<input type="text" id="f-num" data-f="num" inputmode="numeric"></label>
+      <label class="fld">Binôme / groupe<input type="text" id="f-bin" data-f="bin"></label>
+      <label class="fld">Professeur encadrant<input type="text" id="f-prof" data-f="prof"></label>
+      <label class="fld full">Titre du TIPE (80 caractères au plus)<input type="text" id="f-titre" data-f="titre" maxlength="80"></label>
+      <label class="fld full">Ma problématique (sous forme de question)<textarea id="f-pb" data-f="pb"></textarea></label>
+    </div>
+  </div></section>
+
+  <section class="stage" aria-label="Avancement"><div class="pbody">
+    <div class="gstats"><div class="stat"><span>Avancement global</span><b id="gpct">0 %</b></div><div class="stat"><span>Points validés</span><b id="gtxt">0</b></div></div>
+    <div class="gbar"><i id="gbar"></i></div>
+    <div class="road" id="road"></div>
+  </div></section>
+
+  <div id="steps"></div>
+</main>
+<footer class="inner">Les points marqués « en plus » complètent la check-list d'origine. Dates indicatives : vérifier chaque année le calendrier officiel sur scei-concours.fr.</footer>
+
+<script>
+{
+const S=[
+{t:"Comprendre l'épreuve",w:"Sup, février",d:"Savoir ce que le jury attend avant de se lancer.",g:[["",[
+ ["J'ai lu les attendus pédagogiques et le règlement sur scei-concours.fr","Ce sont les deux documents de référence : livrables, critères, positionnements thématiques."],
+ ["J'ai lu le thème de l'année et je sais l'expliquer avec mes mots",""],
+ ["Je connais le format : 15 min de présentation + 15 min d'échange, 2 examinateurs",""],
+ ["Je connais les 6 compétences évaluées","Justesse, capacité à apprendre, ouverture ; questionnement, résolution, communication."],
+ ["J'ai regardé des exemples de MCOT et de TIPE des années précédentes","",1]]]]},
+{t:"Sujet et question",w:"Sup, février – avril",d:"Un sujet simple, concret, qui me motive, avec une question à laquelle je pourrai répondre.",g:[["",[
+ ["Mon sujet me motive personnellement (je peux raconter pourquoi en 2 phrases)",""],
+ ["Il est clairement relié au thème de l'année",""],
+ ["Il permet de mesurer quelque chose au lycée (maquette, banc d'essai)","Si rien n'est mesurable avec les moyens du lycée, le sujet est trop gros."],
+ ["Il permet aussi un modèle (équations, simulation)",""],
+ ["J'ai « imaginé la fin du film » : je sais à quoi ressemblera ma courbe finale","",1],
+ ["Ma problématique est formulée sous forme de question",""],
+ ["Elle est précise : ni trop vaste, ni trop élémentaire","« Comment optimiser les sports ? » est trop vaste ; « Comment la tension du cordage influence-t-elle la vitesse du volant ? » est précis."],
+ ["J'ai fait valider le sujet par mes professeurs",""],
+ ["En groupe : chacun a ses propres objectifs, complémentaires","Le jury a les objectifs de tous les membres du groupe sous les yeux."]]]]},
+{t:"Faisabilité et calculs préalables",w:"Sup, mars – mai",d:"Faire ses calculs avant de commander quoi que ce soit.",g:[["",[
+ ["J'ai listé les grandeurs à mesurer et leur ordre de grandeur attendu","Ex. : un allongement de 0,5 mm, une vitesse de 3 m/s, une fréquence de 50 Hz.",1],
+ ["J'ai estimé les efforts, couples, puissances ou énergies nécessaires","Ex. : treuil, m = 0,5 kg, r = 1 cm → C = m·g·r ≈ 0,05 N·m ; P = m·g·v.",1],
+ ["J'ai choisi actionneurs et alimentation avec une marge (rendement, sécurité)","Une marge ×2 sur le couple et la puissance est raisonnable pour une maquette.",1],
+ ["J'ai choisi des capteurs assez précis pour ce que je veux voir","Règle au mm ou pied à coulisse au 0,02 mm ? Cela se décide après l'estimation.",1],
+ ["J'ai listé tous les composants dans un tableau (référence, prix, délai, justification)","À faire avant fin mai de 1re année."],
+ ["Le budget est validé et la commande passée",""],
+ ["J'ai vérifié les règles de sécurité (tensions, pièces en rotation, produits)","",1]]]]},
+{t:"Maquette et versions successives",w:"Sup avril → spé janvier",d:"Construire vite, se tromper vite, comprendre vite.",g:[["",[
+ ["Une v0 rudimentaire existe (carton, bois, Lego…) dès les premières semaines","Fabriquer donne des idées : la v0 sert surtout à voir ce qui ne va pas.",1],
+ ["Chaque version est photographiée et datée (fond neutre, personne derrière)","",1],
+ ["Pour chaque échec, j'ai noté ce qu'il m'a appris et ce que j'ai changé","C'est la matière première du DOT et des réponses au jury.",1],
+ ["Ma maquette permet de faire varier un seul paramètre à la fois","",1],
+ ["Mes essais sont reproductibles (refaire l'essai donne à peu près la même chose)","",1],
+ ["J'ai une version finale qui donne des mesures exploitables","",1]]]]},
+{t:"Mesures et incertitudes",w:"Toute la durée",d:"Une mesure sans incertitude ne vaut pas grand-chose.",g:[["",[
+ ["J'ai écrit un protocole qu'un camarade pourrait refaire","Matériel précis (pipette jaugée ou graduée ?), réglages, conditions."],
+ ["Je répète chaque mesure plusieurs fois (5 à 10)","",1],
+ ["Je donne chaque résultat avec son incertitude : valeur ± incertitude, unité","Moyenne de n mesures : u = s/√n (s : écart-type).",1],
+ ["Je connais les sources d'erreur de mon montage (capteur, déclenchement, lecture…)","",1],
+ ["Mes valeurs ont un nombre de chiffres significatifs cohérent","« 0,45237 s » mesuré au chronomètre à main : non.",1],
+ ["Mes données brutes sont sauvegardées (fichiers datés)","",1]]]]},
+{t:"Modèle et simulation",w:"Sup juin → spé janvier",d:"Un modèle simple, des hypothèses claires, puis on affine si besoin.",g:[["",[
+ ["Les objectifs du modèle sont écrits (que doit-il prédire ?)",""],
+ ["Les hypothèses sont listées et justifiées (contexte, données d'entrée)",""],
+ ["J'ai une figure légendée qui illustre le modèle",""],
+ ["Si j'utilise un logiciel, je sais ce qu'il calcule et je l'ai testé sur un cas simple","Python, SolidWorks, FEMM… : vérifier par exemple sur un cas dont on connaît la solution.",1],
+ ["J'ai étudié l'influence d'au moins un paramètre",""],
+ ["Mes résultats ont les bons ordres de grandeur et les bonnes unités",""]]]]},
+{t:"Confronter modèle et mesures",w:"Spé, novembre – mars",d:"C'est le cœur du TIPE : comparer et expliquer les écarts.",g:[["",[
+ ["J'ai superposé mesures (points avec barres d'erreur) et modèle (trait continu)",""],
+ ["J'ai chiffré l'écart (en %, ou par rapport aux barres d'incertitude)","",1],
+ ["J'ai proposé une explication à cet écart et, si possible, je l'ai testée",""],
+ ["J'ai amélioré le modèle ou le protocole en conséquence (au moins un tour de boucle)","",1],
+ ["Je sais dire en quoi mes résultats répondent à ma problématique",""]]]]},
+{t:"Contacts extérieurs",w:"Sup → spé",d:"Encouragés : un industriel, un chercheur, un laboratoire, de préférence local.",g:[["",[
+ ["J'ai contacté au moins une personne extérieure avec une question précise",""],
+ ["J'ai noté la date, la personne et ce qu'elle m'a apporté concrètement",""],
+ ["Je sais expliquer comment j'ai obtenu ce contact","Question classique du jury."]]]]},
+{t:"Carnet de bord",w:"À chaque séance",d:"Ce que je ne note pas aujourd'hui, je l'aurai oublié en juin.",g:[["",[
+ ["J'ai un carnet (papier ou numérique) dédié au TIPE","",1],
+ ["À chaque séance : date, ce que j'ai fait, ce qui a marché ou raté, la suite prévue","",1],
+ ["Les photos et fichiers sont rangés par date","",1]]]]},
+{t:"Document de cadrage (MCOT)",w:"Spé, janvier – début février",d:"Lu par le jury juste avant mon passage : il donne la première impression.",g:[
+ ["Titre, motivation, thème",[
+ ["Titre ≤ 80 caractères, compréhensible par un non-spécialiste",""],
+ ["Motivation personnelle, à la première personne, sincère","Raconter d'où vient l'envie (un sport, un objet, une expérience vécue), pas un résumé scientifique."],
+ ["Lien avec le thème évident et expliqué en 2 ou 3 phrases",""]]],
+ ["Contenu",[
+ ["Positionnements thématiques : plusieurs, le premier en SI ou en physique",""],
+ ["5 mots-clés, traduction anglaise vérifiée dans de vrais textes anglais",""],
+ ["La bibliographie commentée commence par une accroche qui intrigue (fait, anecdote, chiffre)","",1],
+ ["Elle va du contexte général vers mon problème précis","",1],
+ ["Elle explique ce que chaque source apporte (pas de recopie)",""],
+ ["Sa fin conduit naturellement à ce que je fais, avec les moyens du lycée","Test : en lisant la dernière phrase, le jury devine la problématique.",1],
+ ["Problématique sous forme de question, objectifs en liste numérotée avec des verbes d'action",""],
+ ["En groupe : ma contribution et celle des autres sont clairement distinguées",""]]],
+ ["Références",[
+ ["Références numérotées dans l'ordre d'apparition dans le texte",""],
+ ["Chaque référence est complète : auteur, année, titre, source, date de consultation","Une adresse internet seule ne suffit pas."],
+ ["Chaque référence sert vraiment, et je l'ai lue","Le jury peut demander : « Qu'avez-vous tiré de la référence [3] ? »"],
+ ["Sources variées et sérieuses (articles, thèses, Techniques de l'ingénieur), pas de vidéos",""]]],
+ ["Lisibilité",[
+ ["Chaque terme technique est défini à sa première apparition","",1],
+ ["Relu à voix haute et par quelqu'un qui ne connaît pas le sujet","",1],
+ ["Orthographe et typographie vérifiées (espaces, unités, majuscules)",""]]]]},
+{t:"Carnet de route (DOT)",w:"Spé, avant début juin",d:"Le récit chronologique, factuel, de ce que j'ai fait.",g:[["",[
+ ["4 à 8 étapes d'environ 50 mots chacune",""],
+ ["Chaque étape commence par le mois et l'année",""],
+ ["On y trouve les difficultés rencontrées et les solutions choisies",""],
+ ["Les contacts extérieurs y apparaissent",""],
+ ["Pas d'images, pas d'équations ; ce n'est ni un plan ni un résumé des résultats",""],
+ ["Il fait écho à mes objectifs du MCOT",""]]]]},
+{t:"Diaporama",w:"Spé, mars → début juin",d:"La réponse à toutes les questions doit être « oui ». Le diaporama doit te prendre beaucoup de temps.",g:[
+ ["Mise en forme générale",[
+ ["Format 4/3, en PDF de moins de 5 Mo, sans vidéo ni animation",""],
+ ["Diapositives numérotées (idéalement « 5/14 »)",""],
+ ["Moins de 15 diapos pour l'exposé (environ 1 par minute), annexes en plus",""],
+ ["La 1re diapo : titre, nom, numéro de candidat, thème et une illustration",""],
+ ["Thème sobre, clair et lisible ; pas de fond coloré ; couleurs foncées",""],
+ ["Une seule police, au plus 3 tailles, assez grande",""],
+ ["Chaque diapo a un titre",""],
+ ["Pas de texte souligné (gras ou couleur à la place)",""],
+ ["Équations saisies avec un éditeur d'équations (le signe * est interdit)",""],
+ ["Les figures simples sont refaites par moi ; les autres ont leur source citée",""],
+ ["10 à 30 mots par diapo, pas de phrases, zéro faute","",1]]],
+ ["Contexte",[
+ ["J'ai présenté le contexte : pourquoi ce TIPE, avec qui j'ai échangé, seul ou en groupe",""],
+ ["En groupe : les objectifs de chacun sont annoncés et ma contribution est claire",""],
+ ["La problématique est une question et reste affichée assez longtemps",""],
+ ["J'ai présenté le plan (après une introduction qui donne envie)",""]]],
+ ["Modélisation",[
+ ["Objectifs et hypothèses du modèle présentés, avec une figure légendée",""],
+ ["Résultats présentés et confrontés aux objectifs (sans dérouler tous les calculs)",""]]],
+ ["Expérimentation",[
+ ["Objectifs de l'expérience présentés, avec photo et schéma légendés",""],
+ ["Hypothèses et protocole présentés, résultats confrontés aux objectifs",""]]],
+ ["Courbes",[
+ ["Chaque courbe a un titre et chaque axe un nom",""],
+ ["Toutes les grandeurs ont une unité ; valeurs lisibles du fond de la salle",""],
+ ["Mesures en points avec barres d'incertitude, modèle en trait continu","",1],
+ ["Je sais pourquoi et comment une droite de régression est tracée","",1]]],
+ ["Conclusion et annexes",[
+ ["J'ai rappelé la problématique et montré comment j'y réponds",""],
+ ["J'ai présenté les perspectives (suite possible)",""],
+ ["Diapos de réserve prêtes après la conclusion (calculs, essais, code commenté)","",1],
+ ["Relu entièrement avant envoi (chiffres, numérotation, orthographe)",""]]]]},
+{t:"Préparer l'oral",w:"Spé, mai – juin",d:"S'entraîner jusqu'à ce que ce soit fluide.",g:[["",[
+ ["Je tiens en 14 min 30 au chronomètre, avec une petite partie « joker » à sauter si besoin","",1],
+ ["J'ai présenté au moins 2 fois devant des professeurs avant le dépôt",""],
+ ["Je me suis enregistré une fois pour repérer mes tics","",1],
+ ["Je sais définir chaque mot et chaque formule de mes diapos",""],
+ ["Je connais les ordres de grandeur de mon système","",1],
+ ["J'ai relu toutes mes références",""],
+ ["J'ai préparé les questions classiques : suite du travail, contacts, choix techniques, écarts",""],
+ ["Je connais le contexte industriel, économique, environnemental de mon sujet",""]]]]},
+{t:"Le jour J",w:"Juin – juillet",d:"Arriver serein et organisé.",g:[["",[
+ ["Convocation et pièce d'identité",""],
+ ["3 exemplaires papier du code commenté (pages numérotées, sommaire)","S'il y a de la programmation dans le TIPE."],
+ ["Le diaporama en PDF sur une clé USB (au cas où)",""],
+ ["Une montre ou un chronomètre",""],
+ ["Je suis arrivé en avance (convocation 30 min avant)",""]]]]}
+];
+const K="tipe-suivi-v1";
+let st={c:{},n:{},f:{},d:{}};
+try{const r=localStorage.getItem(K);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ids=[];
+const html=S.map((s,i)=>{
+  const groups=s.g.map((g,gi)=>(g[0]?`<div class="grp">${esc(g[0])}</div>`:"")+`<ul class="items">`+g[1].map((it,k)=>{
+    const id=`s${i}g${gi}i${k}`;ids.push([i,id]);
+    return `<li><div class="it" data-id="${id}"><input type="checkbox" id="${id}"><label for="${id}">${esc(it[0])}${it[2]?'<span class="new">en plus</span>':''}</label>${it[1]?`<button class="hint" data-t="${id}" aria-expanded="false">pourquoi ?</button><div class="tip" id="t-${id}">${esc(it[1])}</div>`:'<span></span>'}</div></li>`}).join("")+`</ul>`).join("");
+  return `<details class="step" id="step-${i+1}"><summary><span class="num">${i+1}</span><span><h2>${esc(s.t)}</h2><div class="when">${esc(s.w)}</div></span><span class="mini"><span class="bar"><i></i></span><span class="cnt"></span></span></summary><div class="body"><p class="why">${esc(s.d)}</p>${groups}<div class="note"><label for="n${i}">Mes notes, dates, difficultés</label><textarea id="n${i}" data-n="${i}"></textarea></div></div></details>`}).join("");
+document.getElementById("steps").innerHTML=html;
+const road=document.getElementById("road");
+road.innerHTML=S.map((s,i)=>`<button class="borne" data-go="${i+1}" aria-label="Étape ${i+1} : ${esc(s.t)}"><span class="lab">${esc(s.t)}</span><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="17" fill="#ffffff" stroke="#b9bfc7" stroke-width="3"/><circle class="arc" cx="21" cy="21" r="17" fill="none" stroke="#2e8b3a" stroke-width="4" stroke-linecap="butt" stroke-dasharray="0 107" transform="rotate(-90 21 21)"/><text x="21" y="26" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="500" font-size="13" fill="#111111">${i+1}</text></svg></button>`).join("");
+for(const [,id] of ids){const c=document.getElementById(id);c.checked=!!st.c[id];c.closest(".it").classList.toggle("ok",c.checked)}
+document.querySelectorAll("[data-n]").forEach(t=>{t.value=st.n[t.dataset.n]||""});
+document.querySelectorAll("[data-f]").forEach(t=>{t.value=st.f[t.dataset.f]||""});
+const steps=[...document.querySelectorAll("details.step")],bornes=[...road.children];
+function refresh(){
+  let tot=0,done=0;
+  S.forEach((s,i)=>{const mine=ids.filter(x=>x[0]===i),d=mine.filter(x=>st.c[x[1]]).length;tot+=mine.length;done+=d;
+    const p=d/mine.length,el=steps[i];el.querySelector(".mini i").style.width=(p*100)+"%";el.querySelector(".cnt").textContent=d+"/"+mine.length;
+    el.classList.toggle("done",d===mine.length);bornes[i].querySelector(".arc").setAttribute("stroke-dasharray",(p*106.8).toFixed(1)+" 107")});
+  const p=Math.round(100*done/tot);document.getElementById("gpct").textContent=p+" %";
+  document.getElementById("gtxt").textContent=done+" / "+tot;
+  document.getElementById("gbar").style.width=p+"%";
+}
+refresh();
+document.getElementById("steps").addEventListener("change",e=>{const c=e.target;if(c.type!=="checkbox")return;st.c[c.id]=c.checked;if(!c.checked)delete st.c[c.id];c.closest(".it").classList.toggle("ok",c.checked);save();refresh()});
+document.getElementById("steps").addEventListener("click",e=>{const b=e.target.closest(".hint");if(!b)return;e.preventDefault();const t=document.getElementById("t-"+b.dataset.t),on=t.classList.toggle("on");b.setAttribute("aria-expanded",on)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.n!==undefined){st.n[t.dataset.n]=t.value;save()}if(t.dataset.f!==undefined){st.f[t.dataset.f]=t.value;save()}});
+road.addEventListener("click",e=>{const b=e.target.closest(".borne");if(!b)return;const d=document.getElementById("step-"+b.dataset.go);d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("open-all").onclick=()=>steps.forEach(d=>d.open=true);
+document.getElementById("close-all").onclick=()=>steps.forEach(d=>d.open=false);
+const ho=document.getElementById("hide-ok");ho.checked=!!st.hide;document.body.classList.toggle("hide-ok",ho.checked);
+ho.onchange=()=>{st.hide=ho.checked;document.body.classList.toggle("hide-ok",ho.checked);save()};
+const sp=document.getElementById("save-panel"),rp=document.getElementById("reset-panel"),msg=document.getElementById("msg");
+document.getElementById("save-btn").onclick=()=>{sp.classList.toggle("on");rp.classList.remove("on")};
+document.getElementById("reset-btn").onclick=()=>{rp.classList.toggle("on");sp.classList.remove("on")};
+document.getElementById("reset-no").onclick=()=>rp.classList.remove("on");
+document.getElementById("reset-yes").onclick=()=>{st={c:{},n:{},f:{},d:{}};save();location.reload()};
+function summary(){
+  const f=st.f,L=["SUIVI TIPE — "+(f.nom||"(nom)")+(f.num?" — n° "+f.num:""),"Titre : "+(f.titre||"—"),"Problématique : "+(f.pb||"—"),"Binôme : "+(f.bin||"—")+" | Encadrant : "+(f.prof||"—"),"Avancement global : "+document.getElementById("gpct").textContent,""];
+  S.forEach((s,i)=>{const mine=ids.filter(x=>x[0]===i),d=mine.filter(x=>st.c[x[1]]).length;L.push((i+1)+". "+s.t+" : "+d+"/"+mine.length);
+    let k=0;s.g.forEach((g,gi)=>g[1].forEach((it,j)=>{if(!st.c[`s${i}g${gi}i${j}`])L.push("   [ ] "+it[0])}));
+    if(st.n[i])L.push("   Notes : "+st.n[i].replace(/\n/g," / "))});
+  return L.join("\n");
+}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);msg.textContent=ok}catch(e){const io=document.getElementById("io");io.value=t;io.select();msg.textContent="Copie automatique refusée : le texte est dans la case ci-dessous, copie-le à la main."}}
+document.getElementById("copy-sum").onclick=()=>copy(summary(),"Résumé copié : colle-le dans un message à ton professeur.");
+document.getElementById("copy-code").onclick=()=>copy(btoa(unescape(encodeURIComponent(JSON.stringify(st)))),"Code de sauvegarde copié.");
+document.getElementById("load-code").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById("io").value.trim()))));if(!o||typeof o.c!=="object")throw 0;st=Object.assign({c:{},n:{},f:{},d:{}},o);save();location.reload()}catch(e){msg.textContent="Ce code n'est pas valide."}};
+}
+</script>
+</body>
+</html>

@@ -63,7 +63,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* simulateurs */
 .tools-row{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .tool-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border:1px solid var(--accent);border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);text-decoration:none;font-size:12px;font-weight:500;line-height:1.4}
-.tool-pill:hover{background:var(--accent);color:var(--accent-fg)}
+.tool-pill.pod{border-color:var(--line);background:var(--panel2);color:var(--fg)}
+.tool-pill:hover,.tool-pill.pod:hover{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}
 .tool-card{border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:8px 0;background:var(--panel)}
 .tool-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .tool-title{font-weight:600;color:var(--accent-ink);text-decoration:none;font-size:14.5px}
@@ -357,61 +358,181 @@ const REPOS = {
 function toolUrl(t) { return REPOS[t.repo].url + t.file; }
 
 const TOOLS = {
-  /* --- Bases de la programmation --- */
-  'BAS-04': [{ repo:'itc', file:'matrices_de_pixels_images.html', title:'Matrices de pixels et images', desc:'Manipuler des tableaux et images comme matrices.' }],
-  'BAS-05': [{ repo:'itc', file:'recursivite.html', title:'Récursivité', desc:'Concepts de base de la récursivité.' }],
-  'BAS-06': [{ repo:'itc', file:'modules_bibliotheques.html', title:'Modules et bibliothèques', desc:'Importer et utiliser des modules Python.' }],
-  /* --- Algorithmique classique --- */
+  'BAS-01': [
+    { repo:'itc', file:'methodes_analyse_algorithmes.html', title:'Méthodes d’analyse', desc:'Spécification, tests, preuves et complexité.' }
+  ],
+  'BAS-02': [
+    { repo:'itc', file:'modules_bibliotheques.html', title:'Modules et bibliothèques', desc:'Importer des modules, lire des fichiers, tracer des graphiques.' }
+  ],
+  'BAS-03': [
+    { repo:'itc', file:'structures_controle.html', title:'Structures de contrôle et données', desc:'Types, conditions, boucles, tuples et listes.' }
+  ],
+  'BAS-04': [
+    { repo:'itc', file:'matrices_de_pixels_images.html', title:'Matrices de pixels et images', desc:'Manipuler des tableaux et images comme matrices.' },
+    { repo:'itc', file:'structures_controle.html', title:'Structures de contrôle et données', desc:'Types, conditions, boucles, tuples et listes.' }
+  ],
+  'BAS-05': [
+    { repo:'itc', file:'recursivite.html', title:'Récursivité', desc:'Concepts de base de la récursivité.' }
+  ],
+  'BAS-06': [
+    { repo:'itc', file:'modules_bibliotheques.html', title:'Modules et bibliothèques', desc:'Importer et utiliser des modules Python.' }
+  ],
+  'BAS-07': [
+    { repo:'itc', file:'modules_bibliotheques.html', title:'Modules et bibliothèques', desc:'Importer des modules, lire des fichiers, tracer des graphiques.' }
+  ],
   'ALG-01': [
     { repo:'itc', file:'recherche_sequentielle_boucles_imbriquees.html', title:'Recherche séquentielle', desc:'Boucles imbriquées et recherche séquentielle.' },
     { repo:'itc', file:'dichotomie.html', title:'Dichotomie', desc:'Recherche dichotomique.' }
   ],
-  'ALG-02': [{ repo:'itc', file:'recherche_sequentielle_boucles_imbriquees.html', title:'Recherche séquentielle', desc:'Extremum et comptage.' }],
-  'ALG-03': [{ repo:'itc', file:'algorithmes_tri.html', title:'Algorithmes de tri', desc:'Tris quadratiques (insertion, sélection, bulles).' }],
-  'ALG-04': [{ repo:'itc', file:'algorithmes_tri.html', title:'Algorithmes de tri', desc:'Tri fusion et tri rapide.' }],
-  'ALG-05': [{ repo:'itc', file:'algorithmes_tri.html', title:'Algorithmes de tri', desc:'Tri par comptage.' }],
-  'ALG-06': [{ repo:'itc', file:'algorithmes_gloutons.html', title:'Algorithmes gloutons', desc:'Principe glouton et applications.' }],
+  'ALG-02': [
+    { repo:'itc', file:'recherche_sequentielle_boucles_imbriquees.html', title:'Recherche séquentielle', desc:'Extremum et comptage.' }
+  ],
+  'ALG-03': [
+    { repo:'itc', file:'algorithmes_tri.html', title:'Algorithmes de tri', desc:'Tris quadratiques (insertion, sélection, bulles).' }
+  ],
+  'ALG-04': [
+    { repo:'itc', file:'algorithmes_tri.html', title:'Algorithmes de tri', desc:'Tri fusion et tri rapide.' }
+  ],
+  'ALG-05': [
+    { repo:'itc', file:'algorithmes_tri.html', title:'Algorithmes de tri', desc:'Tri par comptage.' }
+  ],
+  'ALG-06': [
+    { repo:'itc', file:'algorithmes_gloutons.html', title:'Algorithmes gloutons', desc:'Principe glouton et applications.' }
+  ],
   'ALG-07': [
     { repo:'itc', file:'algorithmes_tri.html', title:'Algorithmes de tri', desc:'Comparaison des tris.' },
     { repo:'itc', file:'methodes_analyse_algorithmes.html', title:'Méthodes d’analyse', desc:'Conception et analyse algorithmique.' }
   ],
-  /* --- Complexité & validation --- */
-  'CPX-01': [{ repo:'itc', file:'methodes_analyse_algorithmes.html', title:'Méthodes d’analyse', desc:'Complexité asymptotique.' }],
-  'CPX-02': [{ repo:'itc', file:'methodes_analyse_algorithmes.html', title:'Méthodes d’analyse', desc:'Complexité en temps et en espace.' }],
-  /* --- Représentation des données --- */
-  'DON-01': [{ repo:'itc', file:'representation_entiers_flottants.html', title:'Entiers et flottants', desc:'Représentation machine des entiers.' }],
-  'DON-02': [{ repo:'itc', file:'representation_entiers_flottants.html', title:'Entiers et flottants', desc:'Entiers machine vs multi-précision.' }],
-  'DON-03': [{ repo:'itc', file:'representation_entiers_flottants.html', title:'Entiers et flottants', desc:'Représentation des flottants.' }],
-  'DON-04': [{ repo:'itc', file:'tables_de_hachage.html', title:'Tables de hachage', desc:'Principe du hachage.' }],
-  'DON-05': [{ repo:'itc', file:'tables_de_hachage.html', title:'Tables de hachage', desc:'Dictionnaires et mémorisation.' }],
-  /* --- Graphes & chemins --- */
+  'CPX-01': [
+    { repo:'itc', file:'methodes_analyse_algorithmes.html', title:'Méthodes d’analyse', desc:'Complexité asymptotique.' }
+  ],
+  'CPX-02': [
+    { repo:'itc', file:'methodes_analyse_algorithmes.html', title:'Méthodes d’analyse', desc:'Complexité en temps et en espace.' }
+  ],
+  'CPX-03': [
+    { repo:'itc', file:'methodes_analyse_algorithmes.html', title:'Méthodes d’analyse', desc:'Spécification, tests, preuves et complexité.' }
+  ],
+  'CPX-04': [
+    { repo:'itc', file:'methodes_analyse_algorithmes.html', title:'Méthodes d’analyse', desc:'Spécification, tests, preuves et complexité.' }
+  ],
+  'CPX-05': [
+    { repo:'itc', file:'methodes_analyse_algorithmes.html', title:'Méthodes d’analyse', desc:'Spécification, tests, preuves et complexité.' }
+  ],
+  'DON-01': [
+    { repo:'itc', file:'representation_entiers_flottants.html', title:'Entiers et flottants', desc:'Représentation machine des entiers.' }
+  ],
+  'DON-02': [
+    { repo:'itc', file:'representation_entiers_flottants.html', title:'Entiers et flottants', desc:'Entiers machine vs multi-précision.' }
+  ],
+  'DON-03': [
+    { repo:'itc', file:'representation_entiers_flottants.html', title:'Entiers et flottants', desc:'Représentation des flottants.' }
+  ],
+  'DON-04': [
+    { repo:'itc', file:'tables_de_hachage.html', title:'Tables de hachage', desc:'Principe du hachage.' }
+  ],
+  'DON-05': [
+    { repo:'itc', file:'tables_de_hachage.html', title:'Tables de hachage', desc:'Dictionnaires et mémorisation.' },
+    { repo:'itc', file:'programmation_dynamique.html', title:'Programmation dynamique', desc:'Mémoïsation et calcul de bas en haut.' }
+  ],
+  'GRA-01': [
+    { repo:'itc', file:'dfs_bfs_dijkstra.html', title:'Graphes et plus courts chemins', desc:'Vocabulaire, représentations, parcours, Dijkstra et A*.' },
+    { repo:'itc', file:'parcours_graphes.html', title:'Parcours de graphes', desc:'Parcours, Dijkstra, Bellman-Ford et Floyd-Warshall pas à pas.' }
+  ],
+  'GRA-02': [
+    { repo:'itc', file:'dfs_bfs_dijkstra.html', title:'Graphes et plus courts chemins', desc:'Vocabulaire, représentations, parcours, Dijkstra et A*.' },
+    { repo:'itc', file:'parcours_graphes.html', title:'Parcours de graphes', desc:'Parcours, Dijkstra, Bellman-Ford et Floyd-Warshall pas à pas.' }
+  ],
   'GRA-03': [
-    { repo:'itc', file:'dfs_bfs_dijkstra.html', title:'DFS / BFS / Dijkstra', desc:'Parcours en largeur et en profondeur.' },
-    { repo:'itc', file:'Parcours_de_graphes_animation.html', title:'Parcours de graphes (animation)', desc:'Animation des parcours de graphes.' }
+    { repo:'itc', file:'dfs_bfs_dijkstra.html', title:'Graphes et plus courts chemins', desc:'Parcours en largeur et en profondeur.' },
+    { repo:'itc', file:'parcours_graphes.html', title:'Parcours de graphes', desc:'Animation des parcours de graphes.' }
   ],
   'GRA-04': [
-    { repo:'itc', file:'dfs_bfs_dijkstra.html', title:'DFS / BFS / Dijkstra', desc:'Détection de cycle et connexité.' },
-    { repo:'itc', file:'Parcours_de_graphes_animation.html', title:'Parcours de graphes (animation)', desc:'Connexité par parcours.' }
+    { repo:'itc', file:'dfs_bfs_dijkstra.html', title:'Graphes et plus courts chemins', desc:'Détection de cycle et connexité.' },
+    { repo:'itc', file:'parcours_graphes.html', title:'Parcours de graphes', desc:'Connexité par parcours.' }
   ],
-  'GRA-05': [{ repo:'itc', file:'dfs_bfs_dijkstra.html', title:'DFS / BFS / Dijkstra', desc:'Plus court chemin (Dijkstra, A*).' }],
-  /* --- Bases de données --- */
-  'BDD-01': [{ repo:'itc', file:'sql.html', title:'SQL', desc:'Vocabulaire et modèle relationnel.' }],
-  'BDD-02': [{ repo:'itc', file:'sql.html', title:'SQL', desc:'Diagrammes entité–association.' }],
-  'BDD-03': [{ repo:'itc', file:'sql.html', title:'SQL', desc:'SELECT, WHERE, AS.' }],
-  'BDD-04': [{ repo:'itc', file:'sql.html', title:'SQL', desc:'DISTINCT, ORDER BY, LIMIT.' }],
-  'BDD-05': [{ repo:'itc', file:'sql.html', title:'SQL', desc:'Jointures internes.' }],
-  'BDD-06': [{ repo:'itc', file:'sql.html', title:'SQL', desc:'Opérateurs ensemblistes.' }],
-  'BDD-07': [{ repo:'itc', file:'sql.html', title:'SQL', desc:'Agrégats, GROUP BY, HAVING.' }],
-  'BDD-08': [{ repo:'itc', file:'sql.html', title:'SQL', desc:'Requêtes imbriquées.' }],
-  /* --- Programmation dynamique & IA --- */
-  'DYN-01': [{ repo:'itc', file:'programmation_dynamique.html', title:'Programmation dynamique', desc:'Sous-structure optimale et chevauchement.' }],
-  'DYN-02': [{ repo:'itc', file:'programmation_dynamique.html', title:'Programmation dynamique', desc:'Mémoïsation et calcul bottom-up.' }],
-  'DYN-03': [{ repo:'itc', file:'programmation_dynamique.html', title:'Programmation dynamique', desc:'Applications classiques (partition, ordonnancement…).' }],
-  'IA-01': [{ repo:'itc', file:'ia.html', title:'IA', desc:'k plus proches voisins, matrice de confusion.' }],
-  'IA-02': [{ repo:'itc', file:'ia.html', title:'IA', desc:'k-moyennes non supervisé.' }],
-  'IA-03': [{ repo:'itc', file:'theorie_des_jeux.html', title:'Théorie des jeux', desc:'Attracteurs et positions gagnantes.' }],
-  'IA-04': [{ repo:'itc', file:'theorie_des_jeux.html', title:'Théorie des jeux', desc:'Minimax et heuristiques.' }]
+  'GRA-05': [
+    { repo:'itc', file:'dfs_bfs_dijkstra.html', title:'Graphes et plus courts chemins', desc:'Plus court chemin (Dijkstra, A*).' },
+    { repo:'itc', file:'parcours_graphes.html', title:'Parcours de graphes', desc:'Parcours, Dijkstra, Bellman-Ford et Floyd-Warshall pas à pas.' }
+  ],
+  'BDD-01': [
+    { repo:'itc', file:'sql.html', title:'SQL', desc:'Vocabulaire et modèle relationnel.' }
+  ],
+  'BDD-02': [
+    { repo:'itc', file:'sql.html', title:'SQL', desc:'Diagrammes entité–association.' }
+  ],
+  'BDD-03': [
+    { repo:'itc', file:'sql.html', title:'SQL', desc:'SELECT, WHERE, AS.' }
+  ],
+  'BDD-04': [
+    { repo:'itc', file:'sql.html', title:'SQL', desc:'DISTINCT, ORDER BY, LIMIT.' }
+  ],
+  'BDD-05': [
+    { repo:'itc', file:'sql.html', title:'SQL', desc:'Jointures internes.' }
+  ],
+  'BDD-06': [
+    { repo:'itc', file:'sql.html', title:'SQL', desc:'Opérateurs ensemblistes.' }
+  ],
+  'BDD-07': [
+    { repo:'itc', file:'sql.html', title:'SQL', desc:'Agrégats, GROUP BY, HAVING.' }
+  ],
+  'BDD-08': [
+    { repo:'itc', file:'sql.html', title:'SQL', desc:'Requêtes imbriquées.' }
+  ],
+  'DYN-01': [
+    { repo:'itc', file:'programmation_dynamique.html', title:'Programmation dynamique', desc:'Sous-structure optimale et chevauchement.' }
+  ],
+  'DYN-02': [
+    { repo:'itc', file:'programmation_dynamique.html', title:'Programmation dynamique', desc:'Mémoïsation et calcul bottom-up.' }
+  ],
+  'DYN-03': [
+    { repo:'itc', file:'programmation_dynamique.html', title:'Programmation dynamique', desc:'Applications classiques (partition, ordonnancement…).' },
+    { repo:'itc', file:'parcours_graphes.html', title:'Parcours de graphes', desc:'Parcours, Dijkstra, Bellman-Ford et Floyd-Warshall pas à pas.' }
+  ],
+  'IA-01': [
+    { repo:'itc', file:'ia.html', title:'IA', desc:'k plus proches voisins, matrice de confusion.' }
+  ],
+  'IA-02': [
+    { repo:'itc', file:'ia.html', title:'IA', desc:'k-moyennes non supervisé.' }
+  ],
+  'IA-03': [
+    { repo:'itc', file:'theorie_des_jeux.html', title:'Théorie des jeux', desc:'Attracteurs et positions gagnantes.' },
+    { repo:'itc', file:'ia.html', title:'Intelligence artificielle (ITC)', desc:'k plus proches voisins, k-moyennes, matrice de confusion.' }
+  ],
+  'IA-04': [
+    { repo:'itc', file:'theorie_des_jeux.html', title:'Théorie des jeux', desc:'Minimax et heuristiques.' },
+    { repo:'itc', file:'ia.html', title:'Intelligence artificielle (ITC)', desc:'k plus proches voisins, k-moyennes, matrice de confusion.' }
+  ]
 };
+
+/* ---------- podcasts : un épisode = une ancre du lecteur ; comps = compétences travaillées ---------- */
+const POD_URL = 'https://siicpgeamansur.github.io/podcasts/';
+const PODCASTS = [
+  { id:'ITC_1A_1_variables_boucles_fonctions', grp:'1re année', title:'1. Variables, boucles, fonctions', desc:'Langage Python (annexe)', min:'20 min', comps:['BAS-03', 'BAS-05'] },
+  { id:'ITC_1A_2_programmer_proprement', grp:'1re année', title:'2. Programmer proprement', desc:'Bonnes pratiques : spécification, tests, lisibilité', min:'22 min', comps:['BAS-01', 'CPX-05'] },
+  { id:'ITC_1A_3_chercher', grp:'1re année', title:'3. Chercher', desc:'Recherche séquentielle, dictionnaire, dichotomie, exponentiation rapide', min:'16 min', comps:['BAS-04', 'ALG-01'] },
+  { id:'ITC_1A_4_boucles_imbriquees', grp:'1re année', title:'4. Boucles imbriquées et données', desc:'Structures séquentielles, modules et bibliothèques', min:'13 min', comps:['BAS-06', 'ALG-02'] },
+  { id:'ITC_1A_5_memoire_python', grp:'1re année', title:'5. Mémoire en Python', desc:'Variables, références, objets mutables et copies', min:'15 min', comps:['BAS-04'] },
+  { id:'ITC_1A_6_recursivite', grp:'1re année', title:'6. Récursivité', desc:'Fonctions récursives', min:'22 min', comps:['BAS-05'] },
+  { id:'ITC_1A_7_gloutons', grp:'1re année', title:'7. Gloutons', desc:'Algorithmes gloutons', min:'20 min', comps:['ALG-06'] },
+  { id:'ITC_1A_8_images', grp:'1re année', title:'8. Images', desc:'Matrices de pixels et images', min:'17 min', comps:['BAS-04'] },
+  { id:'ITC_1A_9_tris', grp:'1re année', title:'9. Tris', desc:'Tris par insertion, sélection, fusion, rapide, comptage', min:'17 min', comps:['ALG-03', 'ALG-04', 'ALG-05', 'ALG-07'] },
+  { id:'ITC_1A_10_prouver_mesurer', grp:'1re année', title:'10. Prouver et mesurer', desc:'Méthodes de programmation et analyse des algorithmes', min:'25 min', comps:['CPX-03', 'CPX-04', 'CPX-05'] },
+  { id:'ITC_1A_11_complexite', grp:'1re année', title:'11. Complexité d’un algorithme', desc:'Définition et analyse des complexités d’algorithmes', min:'25 min', comps:['CPX-01', 'CPX-02'] },
+  { id:'ITC_1A_12_representation_nombres', grp:'1re année', title:'12. Les nombres', desc:'Représentation des nombres', min:'21 min', comps:['DON-01', 'DON-02', 'DON-03'] },
+  { id:'ITC_1A_13_graphes', grp:'1re année', title:'13. Graphes', desc:'Bases des graphes, plus courts chemins', min:'16 min', comps:['GRA-01', 'GRA-02', 'GRA-03', 'GRA-04', 'GRA-05'] },
+  { id:'ITC_1A_14_nombre_de_Dieu_Rubik', grp:'1re année', title:'14. Graphes : le nombre de Dieu du Rubik’s Cube', desc:'Une application des graphes : résoudre le Rubik’s Cube en un minimum de coups', min:'17 min', comps:['GRA-03', 'GRA-05'] },
+  { id:'ITC_2A_15_SQL', grp:'2e année', title:'15. Bases de données (SQL)', desc:'Bases de données', min:'27 min', comps:['BDD-01', 'BDD-02', 'BDD-03', 'BDD-04', 'BDD-05', 'BDD-06', 'BDD-07', 'BDD-08'] },
+  { id:'ITC_2A_16_tables_hachage', grp:'2e année', title:'16. Tables de hachage', desc:'Dictionnaires', min:'21 min', comps:['DON-04', 'DON-05'] },
+  { id:'ITC_2A_17_programmation_dynamique', grp:'2e année', title:'17. Programmation dynamique', desc:'Dictionnaires et programmation dynamique', min:'23 min', comps:['DON-05', 'DYN-01', 'DYN-02', 'DYN-03'] },
+  { id:'ITC_2A_18_IA', grp:'2e année', title:'18. Intelligence artificielle', desc:'Algorithmique pour l’intelligence artificielle', min:'21 min', comps:['IA-01', 'IA-02'] },
+  { id:'ITC_2A_19_theorie_des_jeux_1', grp:'2e année', title:'19. Théorie des jeux (partie 1)', desc:'Algorithmique pour l’étude des jeux', min:'30 min', comps:['IA-03', 'IA-04'] },
+  { id:'ITC_2A_20_theorie_des_jeux_2', grp:'2e année', title:'20. Théorie des jeux (partie 2)', desc:'Algorithmique pour l’étude des jeux', min:'13 min', comps:['IA-03', 'IA-04'] },
+  { id:'ITC_2A_21_theorie_des_jeux_3', grp:'2e année', title:'21. Théorie des jeux (partie 3)', desc:'Algorithmique pour l’étude des jeux', min:'19 min', comps:['IA-03', 'IA-04'] },
+  { id:'ITC_culture_informaticiens', grp:'Culture', title:'Informaticiens', desc:'Culture ITC', min:'18 min', comps:[] },
+  { id:'ITC_culture_IA_et_Python', grp:'Culture', title:'IA et programmation Python', desc:'Débat · Culture ITC', min:'10 min', comps:[] }
+];
+const podUrl = p => POD_URL + '#' + p.id;
+const podsOf = id => PODCASTS.filter(p => p.comps.includes(id));
 
 const ALL_TOOLS = [];
 (function() {
@@ -463,11 +584,13 @@ function renderSeg() {
     seg.append(mk(t.key, (i + 1) + '. ' + t.title, c[3] + '/' + c.total));
   });
   seg.append(mk('tools', '↗ Simulateurs', String(ALL_TOOLS.length)));
+  seg.append(mk('pods', '🎧 Podcasts', String(PODCASTS.length)));
 }
 function mountWs() {
   const root = $('#ws'); root.innerHTML = '';
   if (UI.cur === 'home') { $('#hint').textContent = 'Votre carte des compétences en ITC. Cliquez sur une case pour aller la travailler.'; mountHome(root); }
   else if (UI.cur === 'tools') { $('#hint').textContent = 'Simulateurs interactifs : chaque outil est relié aux compétences qu’il permet de travailler.'; mountTools(root); }
+  else if (UI.cur === 'pods') { $('#hint').textContent = 'Podcasts : les épisodes de cours sont reliés aux compétences dont ils parlent.'; mountPods(root); }
   else { $('#hint').textContent = 'Évaluez-vous honnêtement : « À revoir », « En cours » ou « Acquise ». Un second clic efface votre choix.'; mountTheme(root, themeByKey(UI.cur)); }
   const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
 }
@@ -492,6 +615,9 @@ function mountHome(root) {
   root.append(h('h2', null, 'Où en suis-je ?'),
     h('p', { class: 'lead' }, 'Les compétences d’informatique du tronc commun (MP, PC, PSI, PT) sont rangées en 7 thématiques. Évaluez chacune dans son onglet : cette page et le panneau « Mon bilan » vous montrent ce qui est acquis et ce qu’il reste à travailler.'),
     statsEl(all), barEl(all));
+  root.append(h('p', { class: 'chips' },
+    h('button', { type: 'button', class: 'chip', onclick: () => gotoWs('tools') }, '↗ Voir les ' + ALL_TOOLS.length + ' simulateurs'),
+    h('button', { type: 'button', class: 'chip', onclick: () => gotoWs('pods') }, '🎧 Voir les ' + PODCASTS.length + ' podcasts')));
   root.append(h('h3', null, 'Par thématique'));
   THEMES.forEach(t => root.append(bandRow(t.title, idsOf(t), () => gotoWs(t.key))));
   root.append(h('h3', null, 'Par compétence transversale'));
@@ -553,10 +679,14 @@ function compEl(id, t, it) {
       [1, 2, 3].map(n => h('button', { type: 'button', 'data-l': n, 'aria-pressed': String(l === n), onclick: () => setLevel(id, n) }, LEVELS[n].n)))
   ];
 
-  const tools = TOOLS[id] || [];
+  const tools = TOOLS[id] || [], pods = podsOf(id);
   if (tools.length) {
     kids.push(h('div', { class: 'tools-row', 'aria-label': 'Simulateurs associés' }, tools.map(tool =>
       h('a', { class: 'tool-pill', href: toolUrl(tool), target: '_blank', rel: 'noopener', title: REPOS[tool.repo].name + ' · ' + tool.desc }, '↗ ', tool.title))));
+  }
+  if (pods.length) {
+    kids.push(h('div', { class: 'tools-row', 'aria-label': 'Podcasts associés' }, pods.map(p =>
+      h('a', { class: 'tool-pill pod', href: podUrl(p), target: '_blank', rel: 'noopener', title: 'Podcast · ' + p.desc + ' · ' + p.min }, '🎧 ', p.title))));
   }
 
   const det = h('details', null, h('summary', null, 'Connaissances associées et note personnelle'));
@@ -645,6 +775,25 @@ function mountTools(root) {
   });
 }
 
+/* ---------- page « Podcasts » ---------- */
+function mountPods(root) {
+  root.append(
+    h('h2', null, 'Podcasts d’ITC'),
+    h('p', { class: 'lead' }, 'Des épisodes audio pour réviser le cours autrement. Les épisodes de cours sont reliés aux compétences dont ils parlent.'),
+    h('p', { class: 'small' }, 'Lecteur : ', h('a', { class: 'repo-link', href: POD_URL, target: '_blank', rel: 'noopener' }, POD_URL))
+  );
+  [...new Set(PODCASTS.map(p => p.grp))].forEach(g => {
+    root.append(h('h3', null, g));
+    PODCASTS.filter(p => p.grp === g).forEach(p => root.append(h('div', { class: 'tool-card' },
+      h('div', { class: 'tool-head' },
+        h('a', { class: 'tool-title', href: podUrl(p), target: '_blank', rel: 'noopener' }, '🎧 ', p.title),
+        h('span', { class: 'tool-file mono' }, p.min)),
+      h('p', { class: 'tool-desc' }, p.desc),
+      p.comps.length ? h('div', { class: 'tool-comps' }, h('span', null, 'Compétences : '),
+        p.comps.map(cid => h('button', { type: 'button', class: 'chip-mini', onclick: () => gotoWs(THEMES_OF[cid][0], cid) }, cid))) : null)));
+  });
+}
+
 /* ---------- panneau « Mon bilan » ---------- */
 function renderAct() {
   const box = $('#act'), btn = $('#bAct');
@@ -730,7 +879,7 @@ $('#bSave').addEventListener('click', () => {
 });
 $('#bHelp').addEventListener('click', () => {
   openDlg('Aide', h('div', { html: '<p>Cette page reprend les compétences du programme d’informatique commune (ITC) aux filières MP, PC, PSI et PT, sur les deux années de CPGE.</p>' +
-    '<h3>Utilisation</h3><ul><li>Ouvrez une thématique et choisissez pour chaque compétence : <b>À revoir</b>, <b>En cours</b> ou <b>Acquise</b>. Un second clic efface le choix.</li><li>Dépliez « Connaissances associées » pour voir ce que la compétence recouvre et ajouter une note.</li><li>Les filtres par semestre, niveau et chapitre aident à trier. S1 et S2 correspondent à la première année, S3 à la deuxième année.</li><li><b>Nouveau</b> : la pastille <code>↗ Nom du simulateur</code> ouvre directement un simulateur interactif relié à la compétence (dépôt <i>ITC</i>). L’onglet <b>↗ Simulateurs</b> liste tous les outils du dépôt.</li><li>« Vue d’ensemble » et « Mon bilan » montrent ce qui est acquis et ce qu’il reste à travailler.</li></ul>' +
+    '<h3>Utilisation</h3><ul><li>Ouvrez une thématique et choisissez pour chaque compétence : <b>À revoir</b>, <b>En cours</b> ou <b>Acquise</b>. Un second clic efface le choix.</li><li>Dépliez « Connaissances associées » pour voir ce que la compétence recouvre et ajouter une note.</li><li>Les filtres par semestre, niveau et chapitre aident à trier. S1 et S2 correspondent à la première année, S3 à la deuxième année.</li><li>La pastille <code>↗ Nom du simulateur</code> ouvre directement un simulateur interactif relié à la compétence (dépôt <i>ITC</i>). L’onglet <b>↗ Simulateurs</b> liste tous les outils du dépôt.</li><li>La pastille <code>🎧 Titre</code> ouvre l’épisode de podcast qui traite de la compétence. L’onglet <b>🎧 Podcasts</b> liste tous les épisodes d’ITC.</li><li>« Vue d’ensemble » et « Mon bilan » montrent ce qui est acquis et ce qu’il reste à travailler.</li></ul>' +
     '<h3>Vos données</h3><p>Les évaluations sont mémorisées dans ce navigateur uniquement. Le bouton « Sauvegarde » donne un code à copier, pour changer d’appareil ou envoyer un résumé à votre professeur.</p>' }));
 });
 
